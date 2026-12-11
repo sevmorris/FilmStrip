@@ -30,7 +30,7 @@ The previous pins must also stay published, because older tags verify against th
 | `ffmpeg-deps-9.0.2-audio-arm64-r5` | this repo | v1.10.0 – v1.12.1 |
 | `ffmpeg-deps-9.0.3-audio-arm64-r5` | this repo | v1.12.2 |
 
-The first does not launch on macOS 26.7 (see *The build*). v1.9.2 borrowed ClipHack's r3 during the 2026-09-16 migration, before this repo had a build with LC_UUID of its own; r4 is that build. The suffix follows the recipe revision the sibling repos share, so there is no r2 or r3 here, and `ffmpeg-deps-8.0.3-audio-arm64-r4` is that same r4 recipe with its pins moved to FFmpeg 8.0.3. r5 moves them to FFmpeg 9.0.2 and LAME 4.0, and adds `--disable-decoder` to LAME's configure, which from LAME 3.101 otherwise links a Homebrew libmpg123 whenever one is installed. `ffmpeg-deps-9.0.3-audio-arm64-r5` is that same r5 recipe with FFmpeg moved to 9.0.3.
+The first does not launch on macOS 26.7 (see *The build*). v1.9.2 borrowed ClipHack's r3 during the 2026-09-16 migration, before this repo had a build with LC_UUID of its own; r4 is that build. The suffix follows the recipe revision the sibling repos share, so there is no r2 or r3 here, and `ffmpeg-deps-8.0.3-audio-arm64-r4` is that same r4 recipe with its pins moved to FFmpeg 8.0.3. r5 moves them to FFmpeg 9.0.2 and LAME 4.0, and adds `--disable-decoder` to LAME's configure, which from LAME 3.101 otherwise links a Homebrew libmpg123 whenever one is installed. `ffmpeg-deps-9.0.3-audio-arm64-r5` is that same r5 recipe with FFmpeg moved to 9.0.3. r6 moves only LAME, to 4.1, and so names the same FFmpeg as r5: the revision is what tells the two builds apart.
 
 ### Why audio-only
 
@@ -74,7 +74,7 @@ The stereo and 5.1 clips run past the 16-second mirror-padding cap and the mono 
 export FILMSTRIP_PARITY_CORPUS=~/parity/filmstrip        # anywhere outside the repo
 ./scripts/parity-corpus-gen.sh
 # The old pin: what FilmStrip/ has before the manifest moves, or its deps release.
-gh release download ffmpeg-deps-9.0.3-audio-arm64-r5 -R sevmorris/FilmStrip -p ffmpeg -p ffprobe -D ~/parity/old
+gh release download ffmpeg-deps-9.0.3-audio-arm64-r6 -R sevmorris/FilmStrip -p ffmpeg -p ffprobe -D ~/parity/old
 chmod +x ~/parity/old/ffmpeg ~/parity/old/ffprobe
 export FILMSTRIP_OLD_FFMPEG=~/parity/old/ffmpeg
 
@@ -97,7 +97,10 @@ Results with the three-fixture corpus (59 gates per run):
 | 9.0.2-r5 | Homebrew 9.0.2, 2026-09-24 | 8 FAIL at the same version: pass-1 nulls down to −86 dBFS and every M4A, from Homebrew's own configure and compiler flags. Still a valid negative control |
 | 9.0.2-r5, on 2026-11-30 | itself | 59 PASS, every null −inf |
 | 9.0.2-r5 | Homebrew 9.1, 2026-11-30 | 7 FAIL. Still a valid negative control |
-| 9.0.2-r5 | 9.0.3-r5 (the current pin), 2026-11-30 | 59 PASS, every null −inf, no NOTE |
+| 9.0.2-r5 | 9.0.3-r5, 2026-11-30 | 59 PASS, every null −inf, no NOTE |
+| 9.0.3-r5, on 2026-12-10 | itself | 59 PASS, every null −inf |
+| 9.0.3-r5 | Homebrew 9.1, 2026-12-10 | 7 FAIL. Still a valid negative control |
+| 9.0.3-r5 | 9.0.3-r6 (the current pin), 2026-12-10 | 59 PASS, every null −inf, no NOTE. r6 changes only LAME, 4.0 to 4.1, and FilmStrip writes no MP3 |
 
 ### License
 
