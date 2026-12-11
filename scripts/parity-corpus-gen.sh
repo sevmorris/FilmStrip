@@ -50,7 +50,7 @@ mkdir -p "$CORPUS"
 
 # H.264 when the generator has it, as most real video is; any video stream will
 # do, since the app maps the audio and never decodes the picture.
-if "$GEN" -hide_banner -encoders 2>/dev/null | grep -q ' libx264 '; then
+if grep -q ' libx264 ' < <("$GEN" -hide_banner -encoders 2>/dev/null); then
     VIDEO=(-c:v libx264 -preset ultrafast -pix_fmt yuv420p)
 else
     VIDEO=(-c:v mpeg4)
@@ -62,7 +62,7 @@ fi
 # "stereo" fixture that is really dual-mono — passing every gate while testing
 # nothing. Fewer than two distinct installed voices => INCOMPLETE, never a fallback.
 VOICE_PREFS="Alex Samantha Daniel Albert Fred Karen Moira Tessa Serena Allison"
-avail() { say -v '?' 2>/dev/null | awk '{print $1}' | grep -qx "$1"; }
+avail() { grep -qx "$1" < <(say -v '?' 2>/dev/null | awk '{print $1}'); }
 V1=""; V2=""
 for v in $VOICE_PREFS; do
     if avail "$v"; then
