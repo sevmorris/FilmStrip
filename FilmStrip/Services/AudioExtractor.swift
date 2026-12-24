@@ -202,12 +202,32 @@ actor AudioExtractor {
         case .both: wavSize + estimatedM4ASize
         }
 
-        let available = (try? outputDir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            .volumeAvailableCapacityForImportantUsage) ?? 0
+        let volume = try? outputDir.resourceValues(forKeys: [
+            .volumeAvailableCapacityForImportantUsageKey,
+            .volumeAvailableCapacityKey
+        ])
+        // A volume that does not say is not taken for a full one: a write that
+        // runs out of room fails, and cleans up, by itself.
+        guard let available = Self.freeBytes(
+            importantUsage: volume?.volumeAvailableCapacityForImportantUsage,
+            plain: volume?.volumeAvailableCapacity.map(Int64.init)
+        ) else { return }
         // Add 10% headroom
-        if Int64(available) < needed + needed / 10 {
-            throw ProcessingError.insufficientDiskSpace(needed: needed, available: Int64(available))
+        if available < needed + needed / 10 {
+            throw ProcessingError.insufficientDiskSpace(needed: needed, available: available)
         }
+    }
+
+    /// The free space to go by, from the two figures macOS gives for a volume.
+    ///
+    /// The important-usage figure is the better one where it exists, since it
+    /// counts what macOS would purge to make room. On volumes other than the
+    /// startup disk it can be 0 however much is free (seen on ExFAT, FAT32,
+    /// HFS+ and APFS disk images), so a 0 is not believed without the plain
+    /// figure. A volume that is really full has 0 for both.
+    static func freeBytes(importantUsage: Int64?, plain: Int64?) -> Int64? {
+        if let importantUsage, importantUsage > 0 { return importantUsage }
+        return plain ?? importantUsage
     }
 
     /// Returns `url` unchanged if no file exists there; otherwise appends ` (1)`, ` (2)`, …
